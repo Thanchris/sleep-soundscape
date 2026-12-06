@@ -1,0 +1,20 @@
+{
+  "name": "眠声 · 助眠白噪音",
+  "short_name": "眠声",
+  "description": "六种温柔声波，伴你沉入深眠",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
