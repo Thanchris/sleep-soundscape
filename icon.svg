@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="眠声">
+  <rect width="512" height="512" rx="96" fill="#0a0a0a"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ededed" stroke-width="14"/>
+  <path d="M174 268 C196 316 210 316 232 268 S268 220 290 268 S326 316 348 268"
+        fill="none" stroke="#ededed" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
