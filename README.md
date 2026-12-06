@@ -6,6 +6,8 @@
 
 打开网页、选一种声音、设定时间，然后闭上眼睛——就这样简单。
 
+> 🌙 **在线体验**：[https://thanchris.github.io/sleep-soundscape/](https://thanchris.github.io/sleep-soundscape/)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Web](https://img.shields.io/badge/platform-Web%20%7C%20PWA-orange.svg)](#)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-green.svg)](#)
@@ -26,7 +28,11 @@
 
 ## 🚀 快速开始
 
-### 方式一：直接用
+### 在线使用
+
+直接打开 [https://thanchris.github.io/sleep-soundscape/](https://thanchris.github.io/sleep-soundscape/)，无需安装。手机上可用浏览器的「添加到主屏幕」把它变成全屏应用。
+
+### 方式一：下载本地用
 
 下载 [`index.html`](./index.html)，双击在浏览器中打开即可使用。声音由浏览器实时合成，无需联网、无需下载音频。
 
