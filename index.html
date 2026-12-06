@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<meta content="#0a0a0a" name="theme-color">
+<meta content="yes" name="apple-mobile-web-app-capable">
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style">
+<meta content="眠声" name="apple-mobile-web-app-title">
+<meta content="六种温柔声波，伴你沉入深眠" name="description">
+<link href="./manifest.webmanifest" rel="manifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>眠声 · 助眠白噪音</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-2: #1a1a1a;
+    --border: #262626;
+    --border-hover: #3a3a3a;
+    --text: #ededed;
+    --muted: #8a8a8a;
+    --dim: #5a5a5a;
+    --accent: #ffffff;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; padding: 56px 24px 72px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+
+  /* 顶部 */
+  header { margin-bottom: 44px; }
+  .logo { display:flex; align-items:center; gap:10px; margin-bottom:52px; }
+  .logo .mark {
+    width:26px; height:26px; border:1.5px solid var(--text); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .logo .mark::before, .logo .mark::after {
+    content:""; position:absolute; background:var(--text); border-radius:2px;
+  }
+  .logo .mark::before { width:1.5px; height:9px; }
+  .logo .mark::after { width:9px; height:1.5px; }
+  .logo .brand { font-size:14px; font-weight:600; letter-spacing:-.01em; }
+  h1 { font-size:40px; font-weight:600; letter-spacing:-.035em; margin:0 0 12px; line-height:1.15; }
+  .sub { color:var(--muted); font-size:15px; line-height:1.7; margin:0; max-width:520px; }
+
+  .section-label {
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim);
+    margin-bottom:16px; font-weight:600;
+  }
+
+  /* 声音卡片 */
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:44px; }
+  @media(max-width:720px){ .grid{ grid-template-columns:repeat(2,1fr); gap:10px; } }
+  @media(max-width:400px){ .grid{ grid-template-columns:1fr 1fr; gap:8px; } }
+  .card {
+    position:relative; border:1px solid var(--border); border-radius:var(--radius);
+    background:var(--surface); padding:18px; cursor:pointer; text-align:left; color:var(--text);
+    transition:border-color .18s ease, background .18s ease;
+    font-family:inherit; min-height:132px; display:flex; flex-direction:column;
+    -webkit-appearance:none; appearance:none;
+  }
+  .card:hover { border-color:var(--border-hover); background:var(--surface-2); }
+  .card:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+  .card.active { border-color:var(--text); background:var(--surface-2); }
+  .card .icon {
+    width:34px; height:34px; border:1px solid var(--border); border-radius:9px;
+    display:flex; align-items:center; justify-content:center; margin-bottom:auto;
+    color:var(--text); flex-shrink:0;
+  }
+  .card.active .icon { border-color:var(--text); }
+  .card .icon svg { width:17px; height:17px; }
+  .card .name { font-size:15px; font-weight:550; margin-top:16px; letter-spacing:-.01em; }
+  .card .freq { font-size:11.5px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; }
+  .card .dots { display:flex; gap:3px; align-items:center; height:14px; margin-top:12px; }
+  .card .dots i {
+    display:block; width:2px; border-radius:1px; background:var(--dim); height:5px;
+    transition:background .2s;
+  }
+  .card.active .dots i { background:var(--text); animation:eq 1.1s ease-in-out infinite; }
+  .card .dots i:nth-child(1){animation-delay:0s} .card .dots i:nth-child(2){animation-delay:.12s}
+  .card .dots i:nth-child(3){animation-delay:.24s} .card .dots i:nth-child(4){animation-delay:.36s}
+  .card .dots i:nth-child(5){animation-delay:.48s} .card .dots i:nth-child(6){animation-delay:.6s}
+  .card .dots i:nth-child(7){animation-delay:.72s}
+  @keyframes eq { 0%,100%{transform:scaleY(.6)} 50%{transform:scaleY(1.6)} }
+
+  /* 播放器 */
+  .player {
+    border:1px solid var(--border); border-radius:20px;
+    background:var(--surface); padding:36px 32px 32px; margin-bottom:32px;
+  }
+  .player-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  .now { display:flex; align-items:center; gap:12px; }
+  .now .pulse { width:8px; height:8px; border-radius:50%; background:var(--dim); flex-shrink:0; }
+  .playing .now .pulse { background:var(--text); animation:glow 1.8s ease-in-out infinite; }
+  @keyframes glow { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .now-label { font-size:12px; color:var(--muted); }
+  .now-name { font-size:19px; font-weight:600; letter-spacing:-.02em; margin-top:2px; }
+  .cd { font-size:34px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+  .cd small { font-size:12px; color:var(--muted); font-weight:400; margin-left:10px; letter-spacing:0; }
+
+  .controls-row { display:flex; align-items:center; gap:24px; }
+  .play-btn {
+    width:64px; height:64px; flex:0 0 64px; border-radius:50%; border:none; cursor:pointer;
+    background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center;
+    transition:transform .16s ease, opacity .2s; outline:none; padding:0;
+  }
+  .play-btn:hover:not(:disabled) { transform:scale(1.05); }
+  .play-btn:active:not(:disabled) { transform:scale(.95); }
+  .play-btn:disabled { opacity:.4; cursor:wait; }
+  .play-btn:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+  .play-btn svg { width:26px; height:26px; }
+  .play-btn .ic-stop { display:none; }
+  .play-btn.playing .ic-play { display:none; }
+  .play-btn.playing .ic-stop { display:block; }
+
+  .timer { flex:1; min-width:0; }
+  .timer-label { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; font-weight:600; }
+  .pills { display:flex; gap:7px; flex-wrap:wrap; }
+  .pill {
+    border:1px solid var(--border); border-radius:999px; background:transparent; color:var(--muted);
+    padding:8px 15px; font-size:13px; cursor:pointer; font-family:inherit;
+    transition:all .16s ease; white-space:nowrap; line-height:1;
+  }
+  .pill:hover { border-color:var(--border-hover); color:var(--text); }
+  .pill:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+  .pill.active { background:var(--text); color:var(--bg); border-color:var(--text); }
+
+  .divider { height:1px; background:var(--border); margin:28px 0 24px; }
+
+  .note { padding:0 4px; }
+  .note-title { font-size:13px; font-weight:600; margin-bottom:12px; }
+  .note p { font-size:13px; color:var(--muted); line-height:1.85; margin:0; }
+  .note b { color:var(--text); font-weight:550; }
+
+  .footer { text-align:center; color:var(--dim); font-size:11px; margin-top:36px; letter-spacing:.02em; }
+
+  @media(max-width:600px){
+    body { padding:36px 18px 56px; }
+    h1 { font-size:32px; }
+    .logo { margin-bottom:40px; }
+    .player { padding:24px 20px 22px; }
+    .player-top { flex-direction:column; align-items:flex-start; gap:16px; margin-bottom:22px; }
+    .cd { font-size:30px; }
+    .controls-row { flex-direction:column; align-items:stretch; gap:22px; }
+    .play-btn { align-self:center; }
+    .timer { width:100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"><span class="mark"></span><span class="brand">眠声</span></div>
+      <h1>更好的睡眠，<br>从一种声音开始。</h1>
+      <p class="sub">六种基于低频节律设计的声波，帮助你放松、入睡。<br>选择一种，设定时间，然后闭上眼睛。</p>
+    </header>
+
+    <div class="section-label">选择声音</div>
+    <div class="grid" id="grid"></div>
+
+    <div class="section-label">播放控制</div>
+    <div class="player" id="playerBox">
+      <div class="player-top">
+        <div class="now">
+          <span class="pulse"></span>
+          <div>
+            <div class="now-label">正在播放</div>
+            <div class="now-name" id="nowName">双频脉动</div>
+          </div>
+        </div>
+        <div class="cd" id="cd">30:00<small id="status">准备就绪</small></div>
+      </div>
+
+      <div class="controls-row">
+        <button aria-label="播放" class="play-btn" id="playBtn">
+          <svg class="ic-play" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/></svg>
+          <svg class="ic-stop" fill="currentColor" viewBox="0 0 24 24"><rect height="12" rx="2" width="12" x="6" y="6"/></svg>
+        </button>
+        <div class="timer">
+          <div class="timer-label">睡眠定时</div>
+          <div class="pills" id="pills">
+            <button class="pill" data-min="15">15 分钟</button>
+            <button class="pill active" data-min="30">30 分钟</button>
+            <button class="pill" data-min="60">1 小时</button>
+            <button class="pill" data-min="120">2 小时</button>
+            <button class="pill" data-min="0">不限时</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <div class="note-title">为什么这些声音能帮助入睡？</div>
+      <p>它们遵循相同的声学原理：<b>稳定的低频节律</b>（4–16 Hz，接近 θ / δ 脑波）配合<b>双音拍频</b>，引导大脑从清醒的 β 波过渡到放松的 α 波与入睡的 θ 波；<b>柔和的中低频音色</b>（110–674 Hz）像摇篮曲般包裹感官，掩盖环境中的突发噪音；而<b>平稳无突峰的振幅</b>不会触发惊觉反射，让神经系统慢慢放下戒备。建议配合定时功能使用，避免整夜播放影响深睡周期。</p>
+    </div>
+
+    <div class="footer">眠声 · 六种温柔声波，伴你沉入深眠</div>
+  </div>
+
+  <script>
+/* 眠声 —— 基于 Web Audio 的实时双音拍频合成 */
+(function () {
+  "use strict";
+
+  // 每种声音：左/右声道载波频率 + 节奏(Hz) + 波形 + 调制深度
+  var SOUNDS = [
+    { id:"original",    name:"双频脉动", freq:"626 / 674 Hz · 16Hz 脉动", icon:"pulse",  l:626, r:674, beat:16, wave:"sine",     depth:0.55 },
+    { id:"deep_breath", name:"深海之息", freq:"180 / 213 Hz · 6Hz 呼吸",  icon:"wave",   l:180, r:213, beat:6,  wave:"sine",     depth:0.75 },
+    { id:"rain_night",  name:"雨夜低鸣", freq:"320 / 360 Hz · 8Hz θ波",   icon:"rain",   l:320, r:360, beat:8,  wave:"triangle", depth:0.45 },
+    { id:"hive_hum",    name:"蜂巢嗡鸣", freq:"220–330 Hz · 10Hz 谐波",   icon:"hex",    l:220, r:330, beat:10, wave:"sawtooth", depth:0.35 },
+    { id:"star_float",  name:"星海漂浮", freq:"440 / 494 Hz · 12Hz",      icon:"star",   l:440, r:494, beat:12, wave:"sine",     depth:0.40 },
+    { id:"earth_pulse", name:"大地脉动", freq:"110 / 138 Hz · 4Hz δ波",   icon:"circle", l:110, r:138, beat:4,  wave:"sine",     depth:0.70 }
+  ];
+
+  var ICONS = {
+    pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 12h3l2-5 2 10 2-10 2 10 2-5h3"/></svg>',
+    wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8c2.5-2 5-2 7.5 0s5 2 7.5 0 3-1.5 5-1M2 14c2.5-2 5-2 7.5 0s5 2 7.5 0 3-1.5 5-1"/></svg>',
+    rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 13a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.5A3.5 3.5 0 0 1 17 13"/><path d="M8 17l-1 2M12 17l-1 2M16 17l-1 2"/></svg>',
+    hex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z"/></svg>',
+    star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>',
+    circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" opacity=".5"/></svg>'
+  };
+
+  var grid = document.getElementById("grid");
+  var playBtn = document.getElementById("playBtn");
+  var nowName = document.getElementById("nowName");
+  var cd = document.getElementById("cd");
+  var statusEl = document.getElementById("status");
+  var playerBox = document.getElementById("playerBox");
+  var pills = document.querySelectorAll(".pill");
+
+  var current = 0, playing = false, timerMin = 30;
+  var endAt = 0, tickTimer = null, endTimer = null;
+
+  var ctx = null, master = null, nodes = null;
+
+  // 构建某一声音的音频图：左右载波 -> 声像 -> 节奏增益(LFO) -> 主增益
+  function buildVoice(s) {
+    // 节奏包络 gain：base + LFO 调制，制造脉动/呼吸感
+    var env = ctx.createGain();
+    env.gain.value = 1 - 0.5 * s.depth;
+
+    // 左右载波各自经过声像，汇入 env，再进入主增益 master
+    function carrier(freq, panValue) {
+      var osc = ctx.createOscillator();
+      osc.type = s.wave;
+      osc.frequency.value = freq;
+      var amp = ctx.createGain();
+      amp.gain.value = 0.5;
+      osc.connect(amp);
+      if (ctx.createStereoPanner) {
+        var pan = ctx.createStereoPanner();
+        pan.pan.value = panValue;
+        amp.connect(pan);
+        pan.connect(env);
+      } else {
+        amp.connect(env);
+      }
+      osc.start();
+      return osc;
+    }
+
+    var left = carrier(s.l, -1);
+    var right = carrier(s.r, 1);
+
+    var lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = s.beat;
+    var lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.5 * s.depth;
+    lfo.connect(lfoGain);
+    lfoGain.connect(env.gain);
+    lfo.start();
+
+    env.connect(master);
+    return { gain: env, oscs: [left, right, lfo] };
+  }
+
+  function ensureCtx() {
+    if (ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+  }
+
+  function fade(to, seconds) {
+    if (!master) return;
+    var now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(to, now + (seconds || 0.6));
+  }
+
+  function stopVoice() {
+    if (!nodes) return;
+    try { fade(0, 0.12); } catch (e) {}
+    var old = nodes;
+    nodes = null;
+    setTimeout(function () {
+      old.oscs.forEach(function (o) { try { o.stop(); } catch (e) {} try { o.disconnect(); } catch (e) {} });
+      try { old.gain.disconnect(); } catch (e) {}
+    }, 200);
+  }
+
+  function startVoice() {
+    ensureCtx();
+    if (ctx.state === "suspended") ctx.resume();
+    stopVoice();
+    nodes = buildVoice(SOUNDS[current]);
+    fade(0.9, 1.2);
+  }
+
+  SOUNDS.forEach(function (s, i) {
+    var card = document.createElement("button");
+    card.className = "card" + (i === 0 ? " active" : "");
+    card.innerHTML =
+      '<span class="icon">' + ICONS[s.icon] + '</span>' +
+      '<span class="name">' + s.name + '</span>' +
+      '<span class="freq">' + s.freq + '</span>' +
+      '<span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+    card.addEventListener("click", function () { selectSound(i); });
+    grid.appendChild(card);
+  });
+  var cards = document.querySelectorAll(".card");
+
+  function fmt(s) {
+    s = Math.max(0, Math.ceil(s));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+  function updateCD(rem) {
+    if (timerMin === 0) {
+      cd.innerHTML = "∞<small id='status'>" + (playing ? "播放中 · 不限时" : "准备就绪") + "</small>";
+    } else {
+      cd.innerHTML = fmt(rem) + "<small id='status'>" + (playing ? "播放中 · 定时关闭" : "准备就绪") + "</small>";
+    }
+    statusEl = document.getElementById("status");
+  }
+  function setPlayingUI(on) {
+    playing = on;
+    playBtn.classList.toggle("playing", on);
+    playerBox.classList.toggle("playing", on);
+  }
+  function clearTimers() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+  }
+  function stop(forced) {
+    clearTimers();
+    setPlayingUI(false);
+    stopVoice();
+    if (timerMin > 0) updateCD(timerMin * 60); else updateCD(0);
+    if (forced && statusEl) statusEl.textContent = "定时结束 · 晚安";
+  }
+  function tick() {
+    if (!playing || timerMin === 0) return;
+    var rem = (endAt - Date.now()) / 1000;
+    if (rem <= 0) { stop(true); return; }
+    updateCD(rem);
+  }
+  function scheduleEnd() {
+    clearTimers();
+    if (timerMin > 0) {
+      endTimer = setTimeout(function () { if (playing) stop(true); }, Math.max(0, endAt - Date.now()));
+      tickTimer = setInterval(tick, 500);
+    }
+  }
+  function start() {
+    endAt = Date.now() + timerMin * 60 * 1000;
+    setPlayingUI(true);
+    startVoice();
+    scheduleEnd();
+    if (timerMin > 0) updateCD(timerMin * 60); else updateCD(0);
+  }
+  function selectSound(i) {
+    var wasPlaying = playing;
+    var remainMs = (wasPlaying && timerMin > 0) ? (endAt - Date.now()) : null;
+    current = i;
+    cards.forEach(function (c, k) { c.classList.toggle("active", k === i); });
+    nowName.textContent = SOUNDS[i].name;
+    if (wasPlaying) startVoice();
+    endAt = Date.now() + (remainMs !== null ? remainMs : timerMin * 60 * 1000);
+    setPlayingUI(true);
+    scheduleEnd();
+    if (timerMin > 0) updateCD((endAt - Date.now()) / 1000); else updateCD(0);
+  }
+  playBtn.addEventListener("click", function () { if (playing) stop(false); else start(); });
+
+  pills.forEach(function (p) {
+    p.addEventListener("click", function () {
+      pills.forEach(function (x) { x.classList.remove("active"); });
+      p.classList.add("active");
+      timerMin = parseInt(p.dataset.min, 10);
+      if (playing) { endAt = Date.now() + timerMin * 60 * 1000; scheduleEnd(); }
+      if (timerMin === 0) updateCD(0); else updateCD(timerMin * 60);
+    });
+  });
+
+  // 首次交互解锁音频（浏览器自动播放策略）
+  var unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    try { ensureCtx(); if (ctx.state === "suspended") ctx.resume(); } catch (e) {}
+  }
+  document.addEventListener("pointerdown", unlock, { once: true });
+  document.addEventListener("keydown", unlock, { once: true });
+
+  // 页面隐藏时静音、恢复时淡入，避免后台打扰
+  document.addEventListener("visibilitychange", function () {
+    if (!ctx || !playing) return;
+    if (document.hidden) fade(0, 0.4);
+    else fade(0.9, 0.8);
+  });
+
+  try {
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "眠声 · 助眠白噪音", artist: "Sleep Soundscape" });
+      navigator.mediaSession.setActionHandler("play", function () { if (!playing) start(); });
+      navigator.mediaSession.setActionHandler("pause", function () { if (playing) stop(false); });
+    }
+  } catch (e) {}
+
+  updateCD(timerMin * 60);
+  playBtn.disabled = false;
+})();
+</script>
+
+</body>
+</html>
